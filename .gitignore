@@ -1,0 +1,17 @@
+# Node / Next.js
+frontend/node_modules/
+frontend/.next/
+frontend/out/
+
+# Python
+backend/__pycache__/
+backend/**/__pycache__/
+*.pyc
+.venv/
+venv/
+
+# Env
+.env
+.env.local
+backend/.env
+frontend/.env.local
