@@ -3,12 +3,22 @@ from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel
 from typing import List, Dict, Any
 from app.core.config import settings
+from app.core.database import Base, engine
+from app.models import clinical  # noqa: F401
 from app.services.biomarkers.layer1_lexical import extract_layer1_lexical
 from app.services.biomarkers.layer3_alignment import extract_layer3_alignment
 from app.services.biomarkers.layer4_discourse import extract_layer4_discourse
 from app.services.psychometric_engine import compare_longitudinal_sessions, compute_shap_explanation
 
 app = FastAPI(title=settings.PROJECT_NAME, version="0.1.0")
+
+
+@app.on_event("startup")
+def init_db_tables():
+    try:
+        Base.metadata.create_all(bind=engine)
+    except Exception as exc:
+        print(f"[DB] Aviso ao inicializar tabelas: {exc}")
 
 app.add_middleware(
     CORSMiddleware,
