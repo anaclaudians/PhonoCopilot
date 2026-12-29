@@ -174,7 +174,10 @@ export default function HomePage() {
     const timer = setInterval(() => {
       setCurrentSec((prev) => (prev >= 272 ? 0 : prev + rate));
     }, 1000);
-    if (!isAuthenticated) {
+    return () => clearInterval(timer);
+  }, [playing, speed]);
+
+  if (!isAuthenticated) {
     return (
       <div className="flex min-h-screen flex-col justify-between bg-[#faf8ff] p-6 text-[#131b2e]">
         <div className="mx-auto my-auto w-full max-w-md rounded-2xl border border-[#bcc9c6]/60 bg-white p-8 shadow-sm">
