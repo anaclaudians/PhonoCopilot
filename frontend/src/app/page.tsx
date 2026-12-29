@@ -13,6 +13,7 @@ import {
   FileText,
   HelpCircle,
   LayoutDashboard,
+  Menu,
   Mic,
   Pause,
   Play,
@@ -159,6 +160,7 @@ export default function HomePage() {
   const [searchQuery, setSearchQuery] = useState("");
   const [signed, setSigned] = useState(false);
   const [showNewModal, setShowNewModal] = useState(false);
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [toast, setToast] = useState<string | null>(null);
   const [evolucaoText, setEvolucaoText] = useState(
     "Paciente Arthur Pendelton (68 anos, Afasia Pós-AVC) realizou descrição da prancha Cookie Theft (04:32). Observou-se redução da razão de pausas >1,2s (0,31 para 0,14), melhora na velocidade verbal (94 PPM) e na coerência semântica local (0,76), superando o MDC95."
@@ -447,6 +449,64 @@ export default function HomePage() {
         </div>
       )}
 
+      {/* Drawer Mobile */}
+      {mobileMenuOpen && (
+        <div className="fixed inset-0 z-50 flex lg:hidden">
+          <div className="fixed inset-0 bg-black/40" onClick={() => setMobileMenuOpen(false)} />
+          <aside className="relative z-10 flex w-64 flex-col justify-between bg-white p-4 shadow-xl">
+            <div className="space-y-5">
+              <div className="flex items-center justify-between">
+                <div className="flex items-center gap-2">
+                  <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-[#00685f] text-white">
+                    <Activity className="h-4 w-4" />
+                  </div>
+                  <span className="text-sm font-bold text-[#131b2e]">PhonoCopilot</span>
+                </div>
+                <button onClick={() => setMobileMenuOpen(false)} className="p-1 text-slate-500">
+                  <X className="h-5 w-5" />
+                </button>
+              </div>
+              <button
+                onClick={() => {
+                  setMobileMenuOpen(false);
+                  setShowNewModal(true);
+                }}
+                className="flex w-full items-center justify-center gap-2 rounded-lg bg-[#00685f] px-3 py-2.5 text-xs font-semibold text-white"
+              >
+                <Plus className="h-4 w-4" /> Nova Triagem
+              </button>
+              <nav className="space-y-1 text-xs font-medium">
+                {[
+                  { label: "Painel Clínico", icon: LayoutDashboard },
+                  { label: "Pacientes", icon: Users },
+                  { label: "Triagens", icon: Mic },
+                  { label: "Estímulos Terapêuticos", icon: Sparkles },
+                  { label: "Evoluções", icon: FileText },
+                  { label: "Configurações", icon: Settings },
+                  { label: "Ajuda", icon: HelpCircle },
+                ].map((item) => {
+                  const Icon = item.icon;
+                  return (
+                    <button
+                      key={item.label}
+                      onClick={() => {
+                        setActiveNav(item.label);
+                        setMobileMenuOpen(false);
+                      }}
+                      className={`flex w-full items-center gap-2.5 rounded-lg px-3 py-2.5 text-left ${
+                        activeNav === item.label ? "bg-[#eaedff] font-semibold text-[#00685f]" : "text-[#3d4947]"
+                      }`}
+                    >
+                      <Icon className="h-4 w-4" /> {item.label}
+                    </button>
+                  );
+                })}
+              </nav>
+            </div>
+          </aside>
+        </div>
+      )}
+
       {/* Barra Lateral */}
       <aside className="hidden w-60 flex-col justify-between border-r border-[#bcc9c6]/40 bg-white p-4 lg:flex">
         <div className="space-y-6">
@@ -586,8 +646,16 @@ export default function HomePage() {
       {/* Conteúdo Principal */}
       <div className="flex-1">
         {/* Barra Superior */}
-        <header className="flex flex-wrap items-center justify-between gap-3 border-b border-[#bcc9c6]/40 bg-white px-6 py-3">
-          <div className="relative w-full max-w-md">
+        <header className="flex flex-wrap items-center justify-between gap-3 border-b border-[#bcc9c6]/40 bg-white px-4 py-3 sm:px-6">
+          <div className="flex flex-1 items-center gap-2">
+            <button
+              onClick={() => setMobileMenuOpen(true)}
+              aria-label="Abrir menu"
+              className="rounded-lg border border-[#bcc9c6]/60 p-2 text-[#131b2e] hover:bg-[#f2f3ff] lg:hidden"
+            >
+              <Menu className="h-4 w-4" />
+            </button>
+            <div className="relative w-full max-w-md">
             <Search className="absolute left-3 top-2.5 h-4 w-4 text-[#6d7a77]" />
             <input
               type="text"
@@ -596,6 +664,7 @@ export default function HomePage() {
               placeholder="Buscar na transcrição ou marcadores fonéticos..."
               className="w-full rounded-lg border border-[#bcc9c6]/60 bg-[#faf8ff] py-2 pl-9 pr-3 text-xs focus:border-[#00685f] focus:outline-none"
             />
+            </div>
           </div>
           <div className="flex items-center gap-3">
             <button
