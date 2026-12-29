@@ -247,9 +247,6 @@ export default function HomePage() {
     );
   }
 
-  return () => clearInterval(timer);
-  }, [playing, speed]);
-
   const showToast = (msg: string) => {
     setToast(msg);
     setTimeout(() => setToast(null), 3500);
